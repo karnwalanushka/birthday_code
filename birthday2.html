@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Birthday!</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+    overflow: hidden;
+  }
+
+  .container {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    animation: popIn 1s ease-out;
+  }
+
+  h1 {
+    font-size: 3em;
+    margin-bottom: 20px;
+    color: #d6336c;
+  }
+
+  input {
+    padding: 10px;
+    font-size: 1em;
+    border-radius: 10px;
+    border: 2px solid #d6336c;
+    outline: none;
+    width: 70%;
+    max-width: 300px;
+  }
+
+  button {
+    padding: 10px 20px;
+    font-size: 1em;
+    margin-top: 15px;
+    border: none;
+    border-radius: 10px;
+    background-color: #d6336c;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  button:hover {
+    background-color: #a11d4f;
+  }
+
+  #message {
+    margin-top: 30px;
+    font-size: 1.5em;
+    color: #333;
+    min-height: 50px;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .confetti {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Happy Birthday!</h1>
+  <p>Enter the name of the birthday person:</p>
+  <input type="text" id="nameInput" placeholder="Your friend's name" />
+  <br />
+  <button onclick="generateWish()">Send Wishes</button>
+  <div id="message"></div>
+</div>
+
+<canvas class="confetti" id="confetti"></canvas>
+
+<!-- Change the song URL here to your preferred birthday song -->
+<audio id="birthdaySong" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" preload="auto"></audio>
+
+<script>
+  const wishes = [
+    "🎉 Happy Birthday, {name}! 🎂 Wishing you a fantastic year ahead!",
+    "🥳 Cheers to {name}! Have a wonderful birthday celebration!",
+    "🎈 Sending love and happiness to {name} on your special day!",
+    "🎁 Happy Birthday! May your day be filled with joy, {name}!",
+    "🌟 Wishing {name} a day full of happiness and surprises!"
+  ];
+
+  function generateWish() {
+    const name = document.getElementById('nameInput').value.trim();
+    const messageDiv = document.getElementById('message');
+
+    if (name) {
+      const wishTemplate = wishes[Math.floor(Math.random() * wishes.length)];
+      const message = wishTemplate.replace('{name}', name);
+      messageDiv.innerHTML = message;
+
+      // Play the birthday song
+      const music = document.getElementById('birthdaySong');
+      music.currentTime = 0;
+      music.play();
+
+      launchConfetti();
+    } else {
+      messageDiv.innerHTML = `Please enter a name!`;
+    }
+  }
+
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let confettiParticles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function createConfetti() {
+    const colors = ['#fceabb', '#f8b500', '#f7d358', '#fdd835', '#ffd54f'];
+    for (let i = 0; i < 100; i++) {
+      confettiParticles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight - window.innerHeight,
+        r: Math.random() * 4 + 1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5,
+        tiltAngle: Math.random() * Math.PI * 2,
+        tiltSpeed: Math.random() * 0.02 + 0.01,
+        fallSpeed: Math.random() * 2 + 1,
+      });
+    }
+  }
+
+  function drawConfetti() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = 0; i < confettiParticles.length; i++) {
+      const p = confettiParticles[i];
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      p.tiltAngle += p.tiltSpeed;
+      p.x += Math.sin(p.tiltAngle) * 0.5;
+      p.y += p.fallSpeed;
+
+      if (p.y > window.innerHeight) {
+        p.y = -p.r;
+        p.x = Math.random() * window.innerWidth;
+      }
+    }
+    requestAnimationFrame(drawConfetti);
+  }
+
+  function launchConfetti() {
+    confettiParticles = [];
+    createConfetti();
+    drawConfetti();
+  }
+
+  // Initialize confetti
+  createConfetti();
+  drawConfetti();
+</script>
+
+</body>
+</html>
